@@ -64,6 +64,17 @@ export const NotificationIcon = styled.button`
   }
 `;
 
+export const DemoBadge = styled.div`
+  background: rgba(255, 193, 7, 0.15);
+  border: 1px solid rgba(255, 193, 7, 0.6);
+  color: #ffe082;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 14px;
+  text-align: center;
+  margin-bottom: 20px;
+`;
+
 export const DashboardGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -162,6 +173,12 @@ export const QuickActionButton = styled.button`
     background: rgba(255, 255, 255, 0.2);
     border-color: ${({ theme }) => theme.colors.primary};
     transform: translateY(-2px);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
   }
 `;
 

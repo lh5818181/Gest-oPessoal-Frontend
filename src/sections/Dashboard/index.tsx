@@ -1,4 +1,5 @@
 import React from 'react';
+import type { AuthUser } from '../../services/api';
 import {
   DashboardContainer,
   DashboardHeader,
@@ -7,6 +8,7 @@ import {
   WelcomeDate,
   HeaderActions,
   NotificationIcon,
+  DemoBadge,
   DashboardGrid,
   FinanceCard,
   CardTitle,
@@ -20,7 +22,7 @@ import {
 } from './styles';
 
 interface DashboardProps {
-  user: { name: string; email: string } | null;
+  user: AuthUser | null;
   onLogout: () => void;
 }
 
@@ -31,10 +33,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
     month: 'long',
     day: 'numeric'
   });
-
-  const handleQuickAction = (action: string) => {
-    alert(`Ação "${action}" será implementada em breve!`);
-  };
 
   return (
     <DashboardContainer>
@@ -55,6 +53,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
           </NotificationIcon>
         </HeaderActions>
       </DashboardHeader>
+
+      {/*
+        Os valores abaixo são dados de demonstração (mock): o back-end ainda
+        não expõe endpoints de finanças, metas ou tarefas. Eles servem apenas
+        para visualizar o layout e NÃO representam dados reais do usuário.
+      */}
+      <DemoBadge>
+        ⚠️ Dados de demonstração — os valores abaixo são fictícios. O back-end
+        ainda não possui endpoints de finanças, metas e tarefas.
+      </DemoBadge>
 
       <DashboardGrid>
         <FinanceCard>
@@ -93,24 +101,24 @@ export const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
       <QuickActionsSection>
         <SectionTitle>Ações Rápidas</SectionTitle>
         <QuickActionsGrid>
-          <QuickActionButton onClick={() => handleQuickAction('Adicionar Receita')}>
+          <QuickActionButton disabled title="Módulo financeiro ainda não implementado">
             <ActionIcon>💰</ActionIcon>
-            Adicionar Receita
+            Adicionar Receita (em breve)
           </QuickActionButton>
-          
-          <QuickActionButton onClick={() => handleQuickAction('Adicionar Despesa')}>
+
+          <QuickActionButton disabled title="Módulo financeiro ainda não implementado">
             <ActionIcon>💸</ActionIcon>
-            Adicionar Despesa
+            Adicionar Despesa (em breve)
           </QuickActionButton>
-          
-          <QuickActionButton onClick={() => handleQuickAction('Nova Tarefa')}>
+
+          <QuickActionButton disabled title="Módulo de tarefas ainda não implementado">
             <ActionIcon>✅</ActionIcon>
-            Nova Tarefa
+            Nova Tarefa (em breve)
           </QuickActionButton>
-          
-          <QuickActionButton onClick={() => handleQuickAction('Nova Meta')}>
+
+          <QuickActionButton disabled title="Módulo de metas ainda não implementado">
             <ActionIcon>🎯</ActionIcon>
-            Nova Meta
+            Nova Meta (em breve)
           </QuickActionButton>
         </QuickActionsGrid>
       </QuickActionsSection>
@@ -119,4 +127,3 @@ export const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
 };
 
 export default Dashboard;
-

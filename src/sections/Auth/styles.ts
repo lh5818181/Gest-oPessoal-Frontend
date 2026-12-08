@@ -43,6 +43,18 @@ export const AuthForm = styled.form`
   gap: 20px;
 `;
 
+export const ErrorMessage = styled.p<{ $type?: 'error' | 'info' }>`
+  color: ${({ $type }) => ($type === 'info' ? '#4caf50' : '#ff6b6b')};
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid
+    ${({ $type }) => ($type === 'info' ? 'rgba(76, 175, 80, 0.5)' : 'rgba(255, 107, 107, 0.5)')};
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  text-align: center;
+  margin: 0;
+`;
+
 export const SwitchText = styled.p`
   color: #ffffff;
   text-align: center;

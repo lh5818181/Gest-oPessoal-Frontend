@@ -41,7 +41,7 @@ export const Input: React.FC<InputProps> = ({
           value={value}
           onChange={onChange}
           required={required}
-          placeholder=" "
+          placeholder={placeholder || ' '}
           autoComplete={getAutocomplete()}
         />
         <InputLabel>{label}</InputLabel>

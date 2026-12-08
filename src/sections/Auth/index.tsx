@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Input } from '../../components/Input';
 import { Button } from '../../components/Button';
+import { api, type AuthUser } from '../../services/api';
 import {
   AuthContainer,
   AuthCard,
   AuthTitle,
   AuthForm,
+  ErrorMessage,
   SwitchText,
   SwitchLink,
   AnimatedBackground,
@@ -30,7 +32,7 @@ const EmailIcon = () => <span>📧</span>;
 const LockIcon = () => <span>🔒</span>;
 
 interface AuthSectionProps {
-  onLoginSuccess: (userData: { name?: string; email: string }) => void;
+  onLoginSuccess: (userData: AuthUser) => void;
 }
 
 export const AuthSection: React.FC<AuthSectionProps> = ({ onLoginSuccess }) => {
@@ -45,45 +47,77 @@ export const AuthSection: React.FC<AuthSectionProps> = ({ onLoginSuccess }) => {
     password: '',
     confirmPassword: '',
   });
+  const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleLoginSubmit = (e: React.FormEvent) => {
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Login data:', loginData);
-    
-    // Simulação de validação de login (em produção, seria uma chamada à API)
-    if (loginData.email && loginData.password) {
-      // Simular sucesso do login
-      onLoginSuccess({
-        email: loginData.email
-      });
-    } else {
-      alert('Por favor, preencha todos os campos!');
-    }
-  };
+    setError('');
+    setInfo('');
 
-  const handleRegisterSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (registerData.password !== registerData.confirmPassword) {
-      alert('As senhas não coincidem!');
+    if (!loginData.email || !loginData.password) {
+      setError('Por favor, preencha todos os campos!');
       return;
     }
-    
-    console.log('Register data:', registerData);
-    
-    // Simulação de registro bem-sucedido (em produção, seria uma chamada à API)
-    if (registerData.name && registerData.email && registerData.password) {
-      // Simular sucesso do registro e fazer login automático
-      onLoginSuccess({
-        name: registerData.name,
-        email: registerData.email
-      });
-    } else {
-      alert('Por favor, preencha todos os campos!');
+
+    setLoading(true);
+    try {
+      const user = await api.login(loginData.email, loginData.password);
+      onLoginSuccess(user);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao fazer login.');
+    } finally {
+      setLoading(false);
     }
   };
 
-  const switchToRegister = () => setIsLoginMode(false);
-  const switchToLogin = () => setIsLoginMode(true);
+  const handleRegisterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setInfo('');
+
+    if (!registerData.name || !registerData.email || !registerData.password) {
+      setError('Por favor, preencha todos os campos!');
+      return;
+    }
+    if (registerData.password.length < 6) {
+      setError('A senha deve ter no mínimo 6 caracteres.');
+      return;
+    }
+    if (registerData.password !== registerData.confirmPassword) {
+      setError('As senhas não coincidem!');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await api.register(registerData.name, registerData.email, registerData.password);
+      // O registro não devolve token: autentica com as mesmas credenciais.
+      try {
+        const user = await api.login(registerData.email, registerData.password);
+        onLoginSuccess(user);
+      } catch {
+        setInfo('Conta criada com sucesso! Faça login para continuar.');
+        setIsLoginMode(true);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao criar a conta.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const switchToRegister = () => {
+    setError('');
+    setInfo('');
+    setIsLoginMode(false);
+  };
+  const switchToLogin = () => {
+    setError('');
+    setInfo('');
+    setIsLoginMode(true);
+  };
 
   // Gerar formas animadas aleatórias
   const shapes = Array.from({ length: 8 }, (_, index) => ({
@@ -131,8 +165,10 @@ export const AuthSection: React.FC<AuthSectionProps> = ({ onLoginSuccess }) => {
                 required
                 icon={<LockIcon />}
               />
-              <Button type="submit" variant="primary">
-                Entrar
+              {error && <ErrorMessage>{error}</ErrorMessage>}
+              {info && <ErrorMessage $type="info">{info}</ErrorMessage>}
+              <Button type="submit" variant="primary" disabled={loading}>
+                {loading ? 'Entrando...' : 'Entrar'}
               </Button>
               <SwitchText>
                 Não tem uma conta?
@@ -178,8 +214,9 @@ export const AuthSection: React.FC<AuthSectionProps> = ({ onLoginSuccess }) => {
                 required
                 icon={<LockIcon />}
               />
-              <Button type="submit" variant="primary">
-                Cadastrar
+              {error && <ErrorMessage>{error}</ErrorMessage>}
+              <Button type="submit" variant="primary" disabled={loading}>
+                {loading ? 'Cadastrando...' : 'Cadastrar'}
               </Button>
               <SwitchText>
                 Já tem uma conta?
@@ -196,4 +233,3 @@ export const AuthSection: React.FC<AuthSectionProps> = ({ onLoginSuccess }) => {
 };
 
 export default AuthSection;
-
